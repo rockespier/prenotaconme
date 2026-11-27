@@ -51,6 +51,24 @@ public sealed class TenancyEndpointsTests(ApiFactory factory) : IClassFixture<Ap
     }
 
     [Fact]
+    public async Task An_admin_registers_a_second_business_while_the_first_is_selected()
+    {
+        var first = NewSlug();
+        var second = NewSlug();
+        (await RegisterAsync(factory.CreateUserClient("multi-" + first), first)).EnsureSuccessStatusCode();
+        // The SPA sends the selected business on every call, also when registering another one.
+        var owner = factory.CreateUserClient("multi-" + first, first);
+
+        var response = await RegisterAsync(owner, second);
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var me = await owner.GetFromJsonAsync<MeDto>("/api/users/me", Json);
+        Assert.Equal(new[] { first, second }.Order(), me!.Memberships.Select(m => m.TenantSlug).Order());
+        var secondClient = factory.CreateUserClient("multi-" + first, second);
+        Assert.NotEmpty(await secondClient.GetFromJsonAsync<List<PrenotaConMe.Modules.Locations.LocationDto>>("/api/locations", Json) ?? []);
+    }
+
+    [Fact]
     public async Task Register_duplicate_slug_returns_conflict()
     {
         var slug = NewSlug();

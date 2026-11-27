@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using PrenotaConMe.Infrastructure.Persistence;
 using PrenotaConMe.Modules.Tenancy.Domain;
 using PrenotaConMe.Shared.Auth;
@@ -69,8 +70,7 @@ internal static class TenancyEndpoints
         RegisterTenantRequest request,
         AppDbContext db,
         ICurrentUser currentUser,
-        IMembershipWriter memberships,
-        IEnumerable<ITenantInitializer> initializers,
+        IServiceScopeFactory scopes,
         CancellationToken cancellationToken)
     {
         var slug = TenantRules.NormalizeSlug(request.Slug);
@@ -96,6 +96,14 @@ internal static class TenancyEndpoints
 
         var userId = await currentUser.GetUserIdAsync(cancellationToken);
         var tenant = Tenant.Create(name, slug, request.TimeZone, request.Language);
+
+        // The request may carry another business in X-Tenant (an Admin adding a second business from the backoffice),
+        // and a scope's tenant cannot change: create the new business in its own scope, with the new tenant set.
+        await using var scope = scopes.CreateAsyncScope();
+        scope.ServiceProvider.GetRequiredService<ITenantContext>().SetTenant(tenant.Id);
+        db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var memberships = scope.ServiceProvider.GetRequiredService<IMembershipWriter>();
+        var initializers = scope.ServiceProvider.GetServices<ITenantInitializer>();
 
         db.Add(tenant);
         await memberships.EnsureAsync(tenant.Id, userId, TenantRole.Admin, cancellationToken);
