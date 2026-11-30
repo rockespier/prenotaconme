@@ -11,6 +11,7 @@ import { firstValueFrom } from 'rxjs';
 import { API_CLIENT, Schemas } from '../../../core/api/api-client';
 import { Notifier } from '../../../shared/api-errors';
 import { confirmDelete } from '../../../shared/confirm-dialog';
+import { CompensationsTab } from './compensations-tab';
 import { ExpenseDialog, ExpenseDialogData } from './expense-dialog';
 
 type Report = Schemas['FinanceReportDto'];
@@ -31,7 +32,7 @@ interface Kpi {
  */
 @Component({
   selector: 'app-finance-page',
-  imports: [MatButtonModule, MatFormFieldModule, MatIconModule, MatSelectModule, MatTabsModule, TranslocoPipe],
+  imports: [CompensationsTab, MatButtonModule, MatFormFieldModule, MatIconModule, MatSelectModule, MatTabsModule, TranslocoPipe],
   template: `
     <header class="page-header">
       <h1>{{ 'nav.finance' | transloco }}</h1>
@@ -75,6 +76,9 @@ interface Kpi {
               </div>
             }
           </div>
+          @if (r.totals.chairRent > 0) {
+            <p class="note muted"><mat-icon inline>chair</mat-icon>{{ 'finance.pay.chairRentNote' | transloco: { amount: money(r.totals.chairRent) } }}</p>
+          }
           @if (r.expectedIncome > 0) {
             <p class="note"><mat-icon inline>schedule</mat-icon>{{ 'finance.expected' | transloco: { amount: money(r.expectedIncome) } }}</p>
           }
@@ -118,6 +122,28 @@ interface Kpi {
             </table>
           </div>
 
+          @if (r.compensations.length > 0) {
+            <h2>{{ 'finance.pay.title' | transloco }}</h2>
+            <div class="table-card">
+              <table>
+                <thead><tr>
+                  <th>{{ 'common.name' | transloco }}</th>
+                  <th class="num hide-sm">{{ 'finance.pay.billed' | transloco }}</th>
+                  <th class="num">{{ 'finance.expenses.amount' | transloco }}</th>
+                </tr></thead>
+                <tbody>
+                  @for (c of r.compensations; track c.staffMemberId) {
+                    <tr>
+                      <td>{{ c.name }} <span class="pill">{{ 'finance.pay.' + c.kind | transloco }}</span></td>
+                      <td class="num hide-sm">{{ c.kind === 'ChairRent' ? '' : money(c.sales) }}</td>
+                      <td class="num" [class.income]="c.kind === 'ChairRent'">{{ c.kind === 'ChairRent' ? '+' : '−' }}{{ money(c.amount) }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+
           <h2>{{ 'finance.byService' | transloco }}</h2>
           <div class="table-card">
             <table>
@@ -136,6 +162,12 @@ interface Kpi {
             </table>
           </div>
         }
+      </mat-tab>
+
+      <mat-tab [label]="'finance.pay.title' | transloco">
+        <ng-template matTabContent>
+          <app-compensations-tab [month]="month()" (changed)="load()" />
+        </ng-template>
       </mat-tab>
 
       <mat-tab [label]="'finance.expenses.title' | transloco">
@@ -186,6 +218,7 @@ interface Kpi {
     .kpi { display: flex; flex-direction: column; gap: 2px; padding: var(--space-4); border: 1px solid var(--mat-sys-outline-variant); border-radius: var(--radius-l); }
     .kpi strong { font: var(--mat-sys-headline-small); font-weight: 600; font-variant-numeric: tabular-nums; }
     .kpi strong.negative { color: var(--mat-sys-error); }
+    .income { color: #1e8e3e; }
     .delta { font: var(--mat-sys-body-small); display: inline-flex; align-items: center; gap: 2px; flex-wrap: wrap; }
     .delta.good { color: #1e8e3e; }
     .delta.bad { color: var(--mat-sys-error); }
@@ -240,6 +273,9 @@ export class FinancePage implements OnInit {
     return [
       { key: 'income', value: t.income, previous: p.income, money: true, upIsGood: true },
       { key: 'expenses', value: t.fixedExpenses + t.variableExpenses, previous: p.fixedExpenses + p.variableExpenses, money: true, upIsGood: false },
+      ...(t.staffCosts > 0 || p.staffCosts > 0
+        ? [{ key: 'staffCosts', value: t.staffCosts, previous: p.staffCosts, money: true, upIsGood: false }]
+        : []),
       { key: 'net', value: t.net, previous: p.net, money: true, upIsGood: true },
       { key: 'appointments', value: t.appointments, previous: p.appointments, money: false, upIsGood: true },
     ];

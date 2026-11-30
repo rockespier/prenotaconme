@@ -69,7 +69,7 @@ public sealed class FinanceTests(ApiFactory factory) : IClassFixture<ApiFactory>
         completed.EnsureSuccessStatusCode();
         noShow.EnsureSuccessStatusCode();
         var income = s.Haircut.Price + 5;
-        Assert.Equal(new FinanceTotalsDto(income, 500m, 30m, income - 530m, 1, 1), report.Totals);
+        Assert.Equal(new FinanceTotalsDto(income, 0m, 500m, 30m, 0m, income - 530m, 1, 1), report.Totals);
         Assert.Equal(("Mario", 1, 1), (report.Staff[0].Name, report.Staff[0].Appointments, report.Staff[0].NoShows));
         Assert.Equal(2, report.Expenses.Count);
         Assert.Equal("application/pdf", pdf.Content.Headers.ContentType?.MediaType);
@@ -105,5 +105,48 @@ public sealed class FinanceTests(ApiFactory factory) : IClassFixture<ApiFactory>
 
         Assert.Equal(HttpStatusCode.Conflict, tooEarly.StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, byClient.StatusCode);
+    }
+
+    [Fact]
+    public async Task Staff_pay_changes_the_report_from_its_month_on()
+    {
+        var (s, first, _) = await CreateAsync();
+        (await s.Business.Owner.PostAsJsonAsync($"/api/scheduling/calendar/appointments/{first}/outcome",
+            new AppointmentOutcomeRequest(AppointmentStatus.Completed, 100m), TestJson.Options)).EnsureSuccessStatusCode();
+        var month = DateOnly.ParseExact(s.Month + "-01", "yyyy-MM-dd", CultureInfo.InvariantCulture);
+
+        // Commission from that month: Mario keeps 60 % of the 100 + 20 (the second, unmarked, at list price).
+        var saved = await s.Business.Owner.PutAsJsonAsync("/api/finance/compensations",
+            new SaveCompensationRequest(s.Mario, month.AddDays(9), CompensationKind.Commission, 60m, null, BonusKind.None, null), TestJson.Options);
+        Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
+        var report = await s.Business.GetAsync<FinanceReportDto>($"/api/finance/report?month={s.Month}");
+        var sales = 100m + s.Haircut.Price;
+        Assert.Equal(Math.Round(sales * 0.6m, 2), report.Totals.StaffCosts);
+        Assert.Equal(new FinanceCompensationLineDto(s.Mario, "Mario", CompensationKind.Commission, sales, Math.Round(sales * 0.6m, 2)),
+            Assert.Single(report.Compensations));
+
+        // Saving the same month again replaces it: now Mario rents the chair and his appointments leave the report.
+        (await s.Business.Owner.PutAsJsonAsync("/api/finance/compensations",
+            new SaveCompensationRequest(s.Mario, month, CompensationKind.ChairRent, null, 400m, BonusKind.None, null), TestJson.Options))
+            .EnsureSuccessStatusCode();
+        report = await s.Business.GetAsync<FinanceReportDto>($"/api/finance/report?month={s.Month}");
+        Assert.Equal((400m, 400m, 0m, 0), (report.Totals.Income, report.Totals.ChairRent, report.Totals.StaffCosts, report.Totals.Appointments));
+        Assert.Empty(report.Staff);
+        var rows = await s.Business.GetAsync<List<CompensationDto>>("/api/finance/compensations");
+        var row = Assert.Single(rows);
+        Assert.Equal((month, CompensationKind.ChairRent, (decimal?)null), (row.From, row.Kind, row.Percent));
+
+        // The month before is untouched.
+        var before = await s.Business.GetAsync<FinanceReportDto>($"/api/finance/report?month={month.AddMonths(-1):yyyy-MM}");
+        Assert.Equal(0m, before.Totals.ChairRent);
+
+        var invalid = await s.Business.Owner.PutAsJsonAsync("/api/finance/compensations",
+            new SaveCompensationRequest(s.Mario, month, CompensationKind.Employee, null, 1500m, BonusKind.Percent, 150m), TestJson.Options);
+        Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
+        Assert.Contains("compensation.bonus", await invalid.Content.ReadAsStringAsync());
+
+        Assert.Equal(HttpStatusCode.NoContent,
+            (await s.Business.Owner.DeleteAsync(new Uri($"/api/finance/compensations/{row.Id}", UriKind.Relative))).StatusCode);
+        Assert.Empty(await s.Business.GetAsync<List<CompensationDto>>("/api/finance/compensations"));
     }
 }

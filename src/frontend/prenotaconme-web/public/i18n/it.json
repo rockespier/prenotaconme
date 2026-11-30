@@ -206,7 +206,8 @@
     },
     "staff": {
       "inUse": "Questo collaboratore ha degli appuntamenti: invece di eliminarlo, segnalo come non in servizio.",
-      "notAvailable": "Il collaboratore scelto non è disponibile per questo servizio."
+      "notAvailable": "Il collaboratore scelto non è disponibile per questo servizio.",
+      "notFound": "Collaboratore non trovato."
     },
     "slot": {
       "unavailable": "Questo orario non è più disponibile. Scegline un altro.",
@@ -268,6 +269,12 @@
     },
     "onboarding": {
       "noLocation": "Assegna prima una sede attiva a questa persona."
+    },
+    "compensation": {
+      "kind": "Scegli come viene pagato.",
+      "percent": "La percentuale deve essere tra 1 e 100.",
+      "amount": "Inserisci un importo maggiore di zero.",
+      "bonus": "Controlla il premio (percentuale fino a 100)."
     }
   },
   "backoffice": {
@@ -539,7 +546,8 @@
       "income": "Incassi",
       "expenses": "Spese",
       "net": "Utile netto",
-      "appointments": "Appuntamenti"
+      "appointments": "Appuntamenti",
+      "staffCosts": "Costo del personale"
     },
     "expected": "Previsti altri {{amount}} dagli appuntamenti ancora in calendario questo mese.",
     "unmarked": "{{count}} appuntamenti passati non sono stati segnati: contano come completati a prezzo di listino. Puoi segnarli dal calendario.",
@@ -571,6 +579,38 @@
       "since": "da {{month}}",
       "empty": "Nessuna spesa registrata.",
       "confirmDelete": "Eliminare la spesa \"{{name}}\"?"
+    },
+    "pay": {
+      "title": "Compensi",
+      "intro": "Come paghi ogni collaboratore. Una modifica vale dal mese che scegli in poi: i mesi già passati non cambiano.",
+      "Commission": "Provvigione",
+      "ChairRent": "Affitto poltrona",
+      "Employee": "Dipendente",
+      "hintCommission": "Il collaboratore tiene una parte di quello che incassa; il resto è dell'attività. La sua parte è un costo.",
+      "hintChairRent": "Il collaboratore ti paga un affitto mensile e tiene tutto quello che incassa: i suoi appuntamenti non entrano negli incassi né nei report, l'affitto sì.",
+      "hintEmployee": "Dipendente con contratto (CCNL Acconciatura ed Estetica): un costo fisso al mese, con un premio se vuoi.",
+      "percent": "Percentuale per il collaboratore",
+      "percentHint": "Di solito tra 50 % e 70 %",
+      "rent": "Affitto mensile",
+      "cost": "Costo mensile per l'attività",
+      "costHint": "Non lo stipendio netto: stipendio lordo + contributi a tuo carico + 1/12 della tredicesima. Chiedilo al tuo consulente del lavoro.",
+      "bonus": "Premio",
+      "bonusNone": "Nessuno",
+      "bonusFixed": "Importo fisso al mese",
+      "bonusPercent": "Percentuale su quanto incassa",
+      "bonusValue": "Valore del premio",
+      "from": "Dal mese",
+      "fromHint": "Vale da questo mese finché non lo cambi",
+      "titleFor": "Compenso di {{name}}",
+      "inMonth": "Nel mese selezionato",
+      "notSet": "Non impostato",
+      "set": "Imposta",
+      "change": "Cambia",
+      "keeps": "tiene il {{percent}} %",
+      "noStaff": "Nessun collaboratore. Aggiungili dalla pagina Collaboratori.",
+      "confirmDelete": "Eliminare il compenso di {{name}} da {{month}}?",
+      "billed": "Incassato",
+      "chairRentNote": "Negli incassi ci sono {{amount}} di affitto poltrone (gli appuntamenti di chi affitta la poltrona non sono contati)."
     }
   },
   "businessImages": {

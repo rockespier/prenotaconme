@@ -451,6 +451,72 @@ namespace PrenotaConMe.Infrastructure.Persistence.Migrations
                     b.ToTable("expenses", (string)null);
                 });
 
+            modelBuilder.Entity("PrenotaConMe.Modules.Finance.Domain.StaffCompensation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<decimal?>("Amount")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<string>("Bonus")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("bonus");
+
+                    b.Property<decimal?>("BonusValue")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("bonus_value");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateOnly>("From")
+                        .HasColumnType("date")
+                        .HasColumnName("from");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("kind");
+
+                    b.Property<decimal?>("Percent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)")
+                        .HasColumnName("percent");
+
+                    b.Property<Guid>("StaffMemberId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("staff_member_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_staff_compensations");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_staff_compensations_tenant_id");
+
+                    b.HasIndex("StaffMemberId", "From")
+                        .IsUnique()
+                        .HasDatabaseName("ix_staff_compensations_staff_member_id_from");
+
+                    b.ToTable("staff_compensations", (string)null);
+                });
+
             modelBuilder.Entity("PrenotaConMe.Modules.Locations.Domain.Location", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1416,6 +1482,16 @@ namespace PrenotaConMe.Infrastructure.Persistence.Migrations
                         .HasForeignKey("LocationId")
                         .OnDelete(DeleteBehavior.SetNull)
                         .HasConstraintName("fk_expenses_locations_location_id");
+                });
+
+            modelBuilder.Entity("PrenotaConMe.Modules.Finance.Domain.StaffCompensation", b =>
+                {
+                    b.HasOne("PrenotaConMe.Modules.Staff.Domain.StaffMember", null)
+                        .WithMany()
+                        .HasForeignKey("StaffMemberId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_staff_compensations_staff_members_staff_member_id");
                 });
 
             modelBuilder.Entity("PrenotaConMe.Modules.Locations.Domain.Location", b =>

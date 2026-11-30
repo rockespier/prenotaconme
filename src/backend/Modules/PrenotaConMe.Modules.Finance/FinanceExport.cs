@@ -36,22 +36,32 @@ internal sealed record FinanceTexts(
     string Summary, string Income, string FixedExpenses, string VariableExpenses, string Net, string Appointments, string NoShows,
     string PreviousMonth, string Expected, string Staff, string Name, string Sales, string Services, string Service, string Count,
     string Expenses, string Kind, string Fixed, string Variable, string Amount, string Location, string AllLocations, string Date,
-    string Unmarked)
+    string Unmarked, string StaffCosts, string ChairRent, string Compensations, string Commission, string Employee, string Base)
 {
+    public string KindOf(CompensationKind kind) => kind switch
+    {
+        CompensationKind.Commission => Commission,
+        CompensationKind.ChairRent => ChairRent,
+        _ => Employee,
+    };
+
     public static FinanceTexts For(string language) => language switch
     {
         "es" => new("Resumen", "Ingresos", "Gastos fijos", "Gastos variables", "Beneficio neto", "Citas", "No presentados",
             "Mes anterior", "Previsto (citas pendientes)", "Colaboradores", "Nombre", "Ventas", "Servicios", "Servicio", "Cantidad",
             "Gastos", "Tipo", "Fijo", "Variable", "Importe", "Sede", "Todas las sedes", "Fecha",
-            "Citas pasadas sin marcar (contadas a precio de lista)"),
+            "Citas pasadas sin marcar (contadas a precio de lista)",
+            "Coste del personal", "Alquiler de sillas", "Compensación del personal", "Comisión", "Empleado", "Facturado"),
         "en" => new("Summary", "Income", "Fixed expenses", "Variable expenses", "Net profit", "Appointments", "No-shows",
             "Previous month", "Expected (upcoming appointments)", "Staff", "Name", "Sales", "Services", "Service", "Count",
             "Expenses", "Type", "Fixed", "Variable", "Amount", "Location", "All locations", "Date",
-            "Past appointments not marked (counted at list price)"),
+            "Past appointments not marked (counted at list price)",
+            "Staff costs", "Chair rent", "Staff pay", "Commission", "Employee", "Billed"),
         _ => new("Riepilogo", "Incassi", "Spese fisse", "Spese variabili", "Utile netto", "Appuntamenti", "Non presentati",
             "Mese precedente", "Previsto (appuntamenti in arrivo)", "Collaboratori", "Nome", "Vendite", "Servizi", "Servizio", "Quantità",
             "Spese", "Tipo", "Fissa", "Variabile", "Importo", "Sede", "Tutte le sedi", "Data",
-            "Appuntamenti passati non segnati (contati a prezzo di listino)"),
+            "Appuntamenti passati non segnati (contati a prezzo di listino)",
+            "Costo del personale", "Affitto poltrone", "Compensi del personale", "Provvigione", "Dipendente", "Fatturato"),
     };
 }
 
@@ -75,6 +85,7 @@ internal static class FinanceExport
                     [t.Income, d.Money(r.Totals.Income), d.Money(r.Previous.Income)],
                     [t.FixedExpenses, d.Money(r.Totals.FixedExpenses), d.Money(r.Previous.FixedExpenses)],
                     [t.VariableExpenses, d.Money(r.Totals.VariableExpenses), d.Money(r.Previous.VariableExpenses)],
+                    [t.StaffCosts, d.Money(r.Totals.StaffCosts), d.Money(r.Previous.StaffCosts)],
                     [t.Net, d.Money(r.Totals.Net), d.Money(r.Previous.Net)],
                     [t.Appointments, Int(r.Totals.Appointments), Int(r.Previous.Appointments)],
                     [t.NoShows, Int(r.Totals.NoShows), Int(r.Previous.NoShows)],
@@ -103,6 +114,14 @@ internal static class FinanceExport
                 col.Item().Element(c => Table(c, r.Services.Select(x => new[]
                     { x.ServiceName, Int(x.Count), d.Money(x.Sales) }).ToList(), header: [t.Service, t.Count, t.Sales]));
 
+                if (r.Compensations.Count > 0)
+                {
+                    col.Item().Text(t.Compensations).FontSize(13).Bold();
+                    col.Item().Element(c => Table(c, r.Compensations.Select(x => new[]
+                        { x.Name, t.KindOf(x.Kind), x.Kind == CompensationKind.ChairRent ? "" : d.Money(x.Sales), d.Money(x.Amount) }).ToList(),
+                        header: [t.Name, t.Kind, t.Base, t.Amount]));
+                }
+
                 col.Item().Text(t.Expenses).FontSize(13).Bold();
                 col.Item().Element(c => Table(c, r.Expenses.Select(e => new[]
                     { e.Name, e.Kind == ExpenseKind.Fixed ? t.Fixed : t.Variable, d.LocationOf(e.LocationId), d.Money(e.Amount) }).ToList(),
@@ -130,12 +149,13 @@ internal static class FinanceExport
             [t.Income, r.Totals.Income, r.Previous.Income],
             [t.FixedExpenses, r.Totals.FixedExpenses, r.Previous.FixedExpenses],
             [t.VariableExpenses, r.Totals.VariableExpenses, r.Previous.VariableExpenses],
+            [t.StaffCosts, r.Totals.StaffCosts, r.Previous.StaffCosts],
             [t.Net, r.Totals.Net, r.Previous.Net],
             [t.Appointments, r.Totals.Appointments, r.Previous.Appointments],
             [t.NoShows, r.Totals.NoShows, r.Previous.NoShows],
             [t.Expected, r.ExpectedIncome, null],
             [t.Unmarked, r.Unmarked, null],
-        ], moneyRows: [0, 1, 2, 3, 6]);
+        ], moneyRows: [0, 1, 2, 3, 4, 7]);
 
         var staff = workbook.AddWorksheet(t.Staff);
         var staffRows = r.Staff.SelectMany(s => s.Services.Select(x => new object?[] { s.Name, x.ServiceName, x.Count, x.Sales })
@@ -144,6 +164,13 @@ internal static class FinanceExport
 
         var services = workbook.AddWorksheet(t.Services);
         Rows(services, 1, [t.Service, t.Count, t.Sales], r.Services.Select(x => new object?[] { x.ServiceName, x.Count, x.Sales }).ToList(), moneyColumn: 3);
+
+        if (r.Compensations.Count > 0)
+        {
+            var pay = workbook.AddWorksheet(t.Compensations);
+            Rows(pay, 1, [t.Name, t.Kind, t.Base, t.Amount], r.Compensations.Select(x => new object?[]
+                { x.Name, t.KindOf(x.Kind), x.Kind == CompensationKind.ChairRent ? null : x.Sales, x.Amount }).ToList(), moneyColumn: 4);
+        }
 
         var expenses = workbook.AddWorksheet(t.Expenses);
         Rows(expenses, 1, [t.Name, t.Kind, t.Location, t.Date, t.Amount], r.Expenses.Select(e => new object?[]

@@ -206,7 +206,8 @@
     },
     "staff": {
       "inUse": "This person has appointments: mark them as not working instead of deleting.",
-      "notAvailable": "The selected person is not available for this service."
+      "notAvailable": "The selected person is not available for this service.",
+      "notFound": "Staff member not found."
     },
     "slot": {
       "unavailable": "This time is no longer available. Please choose another.",
@@ -268,6 +269,12 @@
     },
     "onboarding": {
       "noLocation": "First assign an active location to this person."
+    },
+    "compensation": {
+      "kind": "Choose how they are paid.",
+      "percent": "The percentage must be between 1 and 100.",
+      "amount": "Enter an amount greater than zero.",
+      "bonus": "Check the bonus (percent up to 100)."
     }
   },
   "backoffice": {
@@ -539,7 +546,8 @@
       "income": "Income",
       "expenses": "Expenses",
       "net": "Net profit",
-      "appointments": "Appointments"
+      "appointments": "Appointments",
+      "staffCosts": "Staff costs"
     },
     "expected": "Another {{amount}} expected from the appointments still booked this month.",
     "unmarked": "{{count}} past appointments were not marked: they count as completed at list price. You can mark them in the calendar.",
@@ -571,6 +579,38 @@
       "since": "since {{month}}",
       "empty": "No expenses recorded.",
       "confirmDelete": "Delete the expense \"{{name}}\"?"
+    },
+    "pay": {
+      "title": "Staff pay",
+      "intro": "How you pay each staff member. A change applies from the month you choose: past months stay as they were.",
+      "Commission": "Commission",
+      "ChairRent": "Chair rent",
+      "Employee": "Employee",
+      "hintCommission": "The staff member keeps a share of what they bill; the rest is the business’s. Their share is a cost.",
+      "hintChairRent": "The staff member pays you a monthly rent and keeps everything they bill: their appointments are left out of income and reports; the rent counts.",
+      "hintEmployee": "Employee on a contract (CCNL Acconciatura ed Estetica): a fixed monthly cost, with an optional bonus.",
+      "percent": "Share for the staff member",
+      "percentHint": "Usually between 50 % and 70 %",
+      "rent": "Monthly rent",
+      "cost": "Monthly cost for the business",
+      "costHint": "Not the net salary: gross salary + employer contributions + 1/12 of the 13th month. Ask your payroll advisor.",
+      "bonus": "Bonus",
+      "bonusNone": "None",
+      "bonusFixed": "Fixed amount a month",
+      "bonusPercent": "Percent of what they bill",
+      "bonusValue": "Bonus value",
+      "from": "From month",
+      "fromHint": "Applies from this month until you change it",
+      "titleFor": "Pay for {{name}}",
+      "inMonth": "In the selected month",
+      "notSet": "Not set",
+      "set": "Set",
+      "change": "Change",
+      "keeps": "keeps {{percent}} %",
+      "noStaff": "No staff yet. Add them on the Staff page.",
+      "confirmDelete": "Delete the pay of {{name}} from {{month}}?",
+      "billed": "Billed",
+      "chairRentNote": "Income includes {{amount}} of chair rent (appointments of staff renting a chair are not counted)."
     }
   },
   "businessImages": {
