@@ -2412,6 +2412,94 @@
         }
       }
     },
+    "/api/finance/compensations": {
+      "get": {
+        "tags": [
+          "finance"
+        ],
+        "operationId": "ListCompensations",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CompensationDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "finance"
+        ],
+        "operationId": "SaveCompensation",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveCompensationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompensationDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/finance/compensations/{id}": {
+      "delete": {
+        "tags": [
+          "finance"
+        ],
+        "operationId": "DeleteCompensation",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/finance/report": {
       "get": {
         "tags": [
@@ -2741,6 +2829,13 @@
             }
           }
         }
+      },
+      "BonusKind": {
+        "enum": [
+          "None",
+          "Fixed",
+          "Percent"
+        ]
       },
       "BookAppointmentRequest": {
         "required": [
@@ -3080,6 +3175,67 @@
           }
         }
       },
+      "CompensationDto": {
+        "required": [
+          "id",
+          "staffMemberId",
+          "from",
+          "kind",
+          "percent",
+          "amount",
+          "bonus",
+          "bonusValue"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "staffMemberId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/CompensationKind"
+          },
+          "percent": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "amount": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "bonus": {
+            "$ref": "#/components/schemas/BonusKind"
+          },
+          "bonusValue": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          }
+        }
+      },
+      "CompensationKind": {
+        "enum": [
+          "Commission",
+          "ChairRent",
+          "Employee"
+        ]
+      },
       "CreateAnnouncementRequest": {
         "required": [
           "title",
@@ -3210,6 +3366,36 @@
           "Variable"
         ]
       },
+      "FinanceCompensationLineDto": {
+        "required": [
+          "staffMemberId",
+          "name",
+          "kind",
+          "sales",
+          "amount"
+        ],
+        "type": "object",
+        "properties": {
+          "staffMemberId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/CompensationKind"
+          },
+          "sales": {
+            "type": "number",
+            "format": "double"
+          },
+          "amount": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
       "FinanceDayDto": {
         "required": [
           "date",
@@ -3238,7 +3424,8 @@
           "days",
           "staff",
           "services",
-          "expenses"
+          "expenses",
+          "compensations"
         ],
         "type": "object",
         "properties": {
@@ -3288,6 +3475,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ExpenseDto"
+            }
+          },
+          "compensations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FinanceCompensationLineDto"
             }
           }
         }
@@ -3354,8 +3547,10 @@
       "FinanceTotalsDto": {
         "required": [
           "income",
+          "chairRent",
           "fixedExpenses",
           "variableExpenses",
+          "staffCosts",
           "net",
           "appointments",
           "noShows"
@@ -3366,11 +3561,19 @@
             "type": "number",
             "format": "double"
           },
+          "chairRent": {
+            "type": "number",
+            "format": "double"
+          },
           "fixedExpenses": {
             "type": "number",
             "format": "double"
           },
           "variableExpenses": {
+            "type": "number",
+            "format": "double"
+          },
+          "staffCosts": {
             "type": "number",
             "format": "double"
           },
@@ -4078,6 +4281,55 @@
               "string"
             ],
             "format": "uuid"
+          }
+        }
+      },
+      "SaveCompensationRequest": {
+        "required": [
+          "staffMemberId",
+          "from",
+          "kind",
+          "percent",
+          "amount",
+          "bonus",
+          "bonusValue"
+        ],
+        "type": "object",
+        "properties": {
+          "staffMemberId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/CompensationKind"
+          },
+          "percent": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "amount": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "bonus": {
+            "$ref": "#/components/schemas/BonusKind"
+          },
+          "bonusValue": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
           }
         }
       },

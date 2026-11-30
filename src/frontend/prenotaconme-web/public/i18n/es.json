@@ -206,7 +206,8 @@
     },
     "staff": {
       "inUse": "Este miembro tiene citas: márcalo como fuera de servicio en lugar de eliminarlo.",
-      "notAvailable": "La persona elegida no está disponible para este servicio."
+      "notAvailable": "La persona elegida no está disponible para este servicio.",
+      "notFound": "Colaborador no encontrado."
     },
     "slot": {
       "unavailable": "Esta hora ya no está disponible. Elige otra.",
@@ -268,6 +269,12 @@
     },
     "onboarding": {
       "noLocation": "Primero asigna una sede activa a esta persona."
+    },
+    "compensation": {
+      "kind": "Elige cómo se le paga.",
+      "percent": "El porcentaje debe estar entre 1 y 100.",
+      "amount": "Introduce un importe mayor que cero.",
+      "bonus": "Revisa el bono (porcentaje hasta 100)."
     }
   },
   "backoffice": {
@@ -539,7 +546,8 @@
       "income": "Ingresos",
       "expenses": "Gastos",
       "net": "Beneficio neto",
-      "appointments": "Citas"
+      "appointments": "Citas",
+      "staffCosts": "Coste del personal"
     },
     "expected": "Se esperan otros {{amount}} de las citas que quedan este mes.",
     "unmarked": "{{count}} citas pasadas no se han marcado: cuentan como completadas a precio de lista. Puedes marcarlas desde el calendario.",
@@ -571,6 +579,38 @@
       "since": "desde {{month}}",
       "empty": "No hay gastos registrados.",
       "confirmDelete": "¿Eliminar el gasto \"{{name}}\"?"
+    },
+    "pay": {
+      "title": "Compensación",
+      "intro": "Cómo pagas a cada colaborador. Un cambio vale desde el mes que elijas: los meses pasados no cambian.",
+      "Commission": "Comisión",
+      "ChairRent": "Alquiler de silla",
+      "Employee": "Empleado",
+      "hintCommission": "El colaborador se queda con una parte de lo que factura; el resto es del negocio. Su parte es un coste.",
+      "hintChairRent": "El colaborador te paga un alquiler mensual y se queda con todo lo que factura: sus citas no entran en los ingresos ni en los informes; el alquiler sí.",
+      "hintEmployee": "Empleado con contrato (CCNL Acconciatura ed Estetica): un coste fijo al mes, con un bono si quieres.",
+      "percent": "Porcentaje para el colaborador",
+      "percentHint": "Normalmente entre 50 % y 70 %",
+      "rent": "Alquiler mensual",
+      "cost": "Coste mensual para el negocio",
+      "costHint": "No el sueldo neto: sueldo bruto + aportes a tu cargo + 1/12 de la paga 13 (tredicesima). Pregúntalo a tu gestor laboral.",
+      "bonus": "Bono",
+      "bonusNone": "Ninguno",
+      "bonusFixed": "Importe fijo al mes",
+      "bonusPercent": "Porcentaje sobre lo que factura",
+      "bonusValue": "Valor del bono",
+      "from": "Desde el mes",
+      "fromHint": "Vale desde este mes hasta que lo cambies",
+      "titleFor": "Compensación de {{name}}",
+      "inMonth": "En el mes seleccionado",
+      "notSet": "Sin definir",
+      "set": "Definir",
+      "change": "Cambiar",
+      "keeps": "se queda el {{percent}} %",
+      "noStaff": "No hay colaboradores. Añádelos desde la página Colaboradores.",
+      "confirmDelete": "¿Eliminar la compensación de {{name}} desde {{month}}?",
+      "billed": "Facturado",
+      "chairRentNote": "Los ingresos incluyen {{amount}} de alquiler de sillas (las citas de quien alquila la silla no se cuentan)."
     }
   },
   "businessImages": {

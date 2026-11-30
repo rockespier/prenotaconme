@@ -24,6 +24,9 @@ internal static class FinanceEndpoints
         group.MapPost("/expenses", CreateExpenseAsync).RequireTenantRole(TenantRole.Admin).WithName("CreateExpense");
         group.MapPut("/expenses/{id:guid}", UpdateExpenseAsync).RequireTenantRole(TenantRole.Admin).WithName("UpdateExpense");
         group.MapDelete("/expenses/{id:guid}", DeleteExpenseAsync).RequireTenantRole(TenantRole.Admin).WithName("DeleteExpense");
+        group.MapGet("/compensations", ListCompensationsAsync).RequireTenantRole(TenantRole.Admin).WithName("ListCompensations");
+        group.MapPut("/compensations", SaveCompensationAsync).RequireTenantRole(TenantRole.Admin).WithName("SaveCompensation");
+        group.MapDelete("/compensations/{id:guid}", DeleteCompensationAsync).RequireTenantRole(TenantRole.Admin).WithName("DeleteCompensation");
         group.MapGet("/report", ReportAsync).RequireTenantRole(TenantRole.Admin).WithName("GetFinanceReport");
         group.MapGet("/report/export", ExportAsync).RequireTenantRole(TenantRole.Admin).WithName("ExportFinanceReport");
     }
@@ -72,6 +75,53 @@ internal static class FinanceEndpoints
 
     private static async Task<Results<NoContent, NotFound>> DeleteExpenseAsync(Guid id, AppDbContext db, CancellationToken ct) =>
         await db.Set<Expense>().Where(e => e.Id == id).ExecuteDeleteAsync(ct) == 0 ? TypedResults.NotFound() : TypedResults.NoContent();
+
+    /// <summary>F4-07: every staff member's pay history, newest first.</summary>
+    private static async Task<Ok<List<CompensationDto>>> ListCompensationsAsync(AppDbContext db, CancellationToken ct)
+    {
+        var rows = await db.Set<StaffCompensation>().AsNoTracking()
+            .OrderBy(c => c.StaffMemberId).ThenByDescending(c => c.From)
+            .ToListAsync(ct);
+        return TypedResults.Ok(rows.Select(FinanceCalculator.ToDto).ToList());
+    }
+
+    /// <summary>F4-07: sets a staff member's pay from a month on (replaces the row of that same month, if any).</summary>
+    private static async Task<Results<Ok<CompensationDto>, ValidationProblem>> SaveCompensationAsync(
+        SaveCompensationRequest r, AppDbContext db, CancellationToken ct)
+    {
+        var errors = new ValidationErrors();
+        foreach (var (field, code) in CompensationRules.Validate(r.Kind, r.Percent, r.Amount, r.Bonus, r.BonusValue))
+        {
+            errors.Add(field, code);
+        }
+
+        if (!await db.Set<StaffMember>().AnyAsync(s => s.Id == r.StaffMemberId, ct))
+        {
+            errors.Add("staffMemberId", "staff.notFound");
+        }
+
+        if (!errors.IsValid)
+        {
+            return errors.ToProblem();
+        }
+
+        var from = Expense.FirstOfMonth(r.From);
+        var row = await db.Set<StaffCompensation>().SingleOrDefaultAsync(c => c.StaffMemberId == r.StaffMemberId && c.From == from, ct);
+        if (row is null)
+        {
+            row = StaffCompensation.Create(r.StaffMemberId, from);
+            db.Add(row);
+        }
+
+        row.Update(r.Kind, r.Percent, r.Amount, r.Bonus, r.BonusValue);
+        await db.SaveChangesAsync(ct);
+        return TypedResults.Ok(FinanceCalculator.ToDto(row));
+    }
+
+    private static async Task<Results<NoContent, NotFound>> DeleteCompensationAsync(Guid id, AppDbContext db, CancellationToken ct) =>
+        await db.Set<StaffCompensation>().Where(c => c.Id == id).ExecuteDeleteAsync(ct) == 0
+            ? TypedResults.NotFound()
+            : TypedResults.NoContent();
 
     /// <param name="month">yyyy-MM; the current month of the business when omitted.</param>
     /// <param name="locationId">Only this location's appointments and expenses (plus the business-wide expenses).</param>
@@ -135,8 +185,9 @@ internal static class FinanceEndpoints
         var expenses = await db.Set<Expense>().AsNoTracking()
             .Where(e => locationId == null || e.LocationId == null || e.LocationId == locationId)
             .ToListAsync(ct);
+        var compensations = await db.Set<StaffCompensation>().AsNoTracking().ToListAsync(ct);
         var staffNames = await db.Set<StaffMember>().AsNoTracking().ToDictionaryAsync(s => s.Id, s => s.DisplayName, ct);
-        return (FinanceCalculator.Build(first, locationId, timeZone, now, appointments, previous, expenses, staffNames), null);
+        return (FinanceCalculator.Build(first, locationId, timeZone, now, appointments, previous, expenses, compensations, staffNames), null);
     }
 
     /// <summary>Non-cancelled appointments starting in the business-local month.</summary>

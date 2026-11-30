@@ -868,6 +868,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/finance/compensations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListCompensations"];
+        put: operations["SaveCompensation"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/finance/compensations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["DeleteCompensation"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/finance/report": {
         parameters: {
             query?: never;
@@ -976,6 +1008,8 @@ export interface components {
             durationMinutes: number;
             days: components["schemas"]["AvailabilityDayDto"][];
         };
+        /** @enum {unknown} */
+        BonusKind: "None" | "Fixed" | "Percent";
         BookAppointmentRequest: {
             /** Format: uuid */
             locationId: string;
@@ -1065,6 +1099,24 @@ export interface components {
             /** Format: date-time */
             nextAppointment: null | string;
         };
+        CompensationDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            staffMemberId: string;
+            /** Format: date */
+            from: string;
+            kind: components["schemas"]["CompensationKind"];
+            /** Format: double */
+            percent: null | number;
+            /** Format: double */
+            amount: null | number;
+            bonus: components["schemas"]["BonusKind"];
+            /** Format: double */
+            bonusValue: null | number;
+        };
+        /** @enum {unknown} */
+        CompensationKind: "Commission" | "ChairRent" | "Employee";
         CreateAnnouncementRequest: {
             title: string;
             message: string;
@@ -1104,6 +1156,16 @@ export interface components {
         };
         /** @enum {unknown} */
         ExpenseKind: "Fixed" | "Variable";
+        FinanceCompensationLineDto: {
+            /** Format: uuid */
+            staffMemberId: string;
+            name: string;
+            kind: components["schemas"]["CompensationKind"];
+            /** Format: double */
+            sales: number;
+            /** Format: double */
+            amount: number;
+        };
         FinanceDayDto: {
             /** Format: date */
             date: string;
@@ -1124,6 +1186,7 @@ export interface components {
             staff: components["schemas"]["FinanceStaffDto"][];
             services: components["schemas"]["FinanceServiceLineDto"][];
             expenses: components["schemas"]["ExpenseDto"][];
+            compensations: components["schemas"]["FinanceCompensationLineDto"][];
         };
         FinanceServiceLineDto: {
             serviceName: string;
@@ -1148,9 +1211,13 @@ export interface components {
             /** Format: double */
             income: number;
             /** Format: double */
+            chairRent: number;
+            /** Format: double */
             fixedExpenses: number;
             /** Format: double */
             variableExpenses: number;
+            /** Format: double */
+            staffCosts: number;
             /** Format: double */
             net: number;
             /** Format: int32 */
@@ -1333,6 +1400,20 @@ export interface components {
             startsAt: string;
             /** Format: uuid */
             staffId: null | string;
+        };
+        SaveCompensationRequest: {
+            /** Format: uuid */
+            staffMemberId: string;
+            /** Format: date */
+            from: string;
+            kind: components["schemas"]["CompensationKind"];
+            /** Format: double */
+            percent: null | number;
+            /** Format: double */
+            amount: null | number;
+            bonus: components["schemas"]["BonusKind"];
+            /** Format: double */
+            bonusValue: null | number;
         };
         SaveExpenseRequest: {
             kind: components["schemas"]["ExpenseKind"];
@@ -3527,6 +3608,86 @@ export interface operations {
         };
     };
     DeleteExpense: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ListCompensations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompensationDto"][];
+                };
+            };
+        };
+    };
+    SaveCompensation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveCompensationRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompensationDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    DeleteCompensation: {
         parameters: {
             query?: never;
             header?: never;
