@@ -82,7 +82,13 @@ public sealed class FinanceTests(ApiFactory factory) : IClassFixture<ApiFactory>
     {
         var (s, first, _) = await CreateAsync();
         var anna = factory.CreateUserClient($"anna-{s.Business.Slug}", s.Business.Slug);
+        // A Wednesday: the default opening hours leave out Sunday and Monday.
         var day = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(7);
+        while (day.DayOfWeek != DayOfWeek.Wednesday)
+        {
+            day = day.AddDays(1);
+        }
+
         (await s.Business.Owner.PutAsJsonAsync($"/api/staff/{s.Mario}/working-hours",
             new[] { new WorkingHoursDto(s.LocationId, day.DayOfWeek, new TimeOnly(9, 0), new TimeOnly(18, 0)) }, TestJson.Options))
             .EnsureSuccessStatusCode();
