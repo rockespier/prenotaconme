@@ -740,6 +740,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/notifications/whatsapp/account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetWhatsAppAccount"];
+        put: operations["SaveWhatsAppAccount"];
+        post?: never;
+        delete: operations["DeleteWhatsAppAccount"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notifications/whatsapp/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetWhatsAppLink"];
+        put?: never;
+        post: operations["CreateWhatsAppLink"];
+        delete: operations["DeleteWhatsAppLink"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/notifications/reminders/preference": {
         parameters: {
             query?: never;
@@ -1461,6 +1493,11 @@ export interface components {
         SaveTelegramBotRequest: {
             token: string;
         };
+        SaveWhatsAppAccountRequest: {
+            phoneNumberId: string;
+            wabaId: string;
+            accessToken: null | string;
+        };
         ServiceDto: {
             /** Format: uuid */
             id: string;
@@ -1558,6 +1595,22 @@ export interface components {
             /** Format: int32 */
             secondReminderHours?: null | number;
             googleCalendarSync?: null | boolean;
+        };
+        WhatsAppAccountDto: {
+            phoneNumberId: null | string;
+            wabaId: null | string;
+            displayPhoneNumber: null | string;
+            verifiedName: null | string;
+            ownToken: boolean;
+            available: boolean;
+            webhookUrl: null | string;
+        };
+        WhatsAppLinkDto: {
+            phoneNumber: null | string;
+            linked: boolean;
+        };
+        WhatsAppLinkUrlDto: {
+            url: string;
         };
         WorkingHoursDto: {
             /** Format: uuid */
@@ -3346,6 +3399,135 @@ export interface operations {
         };
     };
     DeleteTelegramLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GetWhatsAppAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WhatsAppAccountDto"];
+                };
+            };
+        };
+    };
+    SaveWhatsAppAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveWhatsAppAccountRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WhatsAppAccountDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    DeleteWhatsAppAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GetWhatsAppLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WhatsAppLinkDto"];
+                };
+            };
+        };
+    };
+    CreateWhatsAppLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WhatsAppLinkUrlDto"];
+                };
+            };
+        };
+    };
+    DeleteWhatsAppLink: {
         parameters: {
             query?: never;
             header?: never;

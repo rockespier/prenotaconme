@@ -15,6 +15,7 @@ import { firstErrorCode } from '../../shared/api-errors';
 import { PushToggle } from '../../shared/push-toggle/push-toggle';
 import { ReminderToggle } from '../../shared/reminder-toggle/reminder-toggle';
 import { TelegramLink } from '../../shared/telegram-link/telegram-link';
+import { WhatsAppLink } from '../../shared/whatsapp-link/whatsapp-link';
 import { addDaysIso, dayParts, formatDay, formatInstant, formatPrice, groupByPeriod, initials, todayIso } from './booking-format';
 
 type Appointment = Schemas['MyAppointmentDto'];
@@ -29,7 +30,7 @@ const DAYS_PER_PAGE = 14;
  */
 @Component({
   selector: 'app-my-appointments',
-  imports: [AnnouncementBanner, InAppBrowserNotice, RouterLink, MatButtonModule, MatIconModule, MatProgressSpinnerModule, PushToggle, ReminderToggle, TelegramLink, MyData, TranslocoPipe],
+  imports: [AnnouncementBanner, InAppBrowserNotice, RouterLink, MatButtonModule, MatIconModule, MatProgressSpinnerModule, PushToggle, ReminderToggle, TelegramLink, WhatsAppLink, MyData, TranslocoPipe],
   templateUrl: './my-appointments.html',
   styleUrls: ['./booking-page.scss', './business-header.scss', './my-appointments.scss'],
 })
