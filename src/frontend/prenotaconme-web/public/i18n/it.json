@@ -275,6 +275,21 @@
       "percent": "La percentuale deve essere tra 1 e 100.",
       "amount": "Inserisci un importo maggiore di zero.",
       "bonus": "Controlla il premio (percentuale fino a 100)."
+    },
+    "whatsapp": {
+      "phoneNumberId": {
+        "invalid": "L'ID del numero è fatto solo di cifre."
+      },
+      "wabaId": {
+        "invalid": "L'ID dell'account è fatto solo di cifre."
+      },
+      "token": {
+        "invalid": "Meta non riconosce questo numero con questo token. Controlla gli ID e il token.",
+        "required": "Inserisci il token di accesso del tuo account WhatsApp."
+      },
+      "phoneInUse": "Questo numero è già collegato a un'altra attività.",
+      "notAvailable": "WhatsApp non è ancora configurato sulla piattaforma.",
+      "notConfigured": "Questa attività non ha un numero WhatsApp."
     }
   },
   "backoffice": {
@@ -679,5 +694,21 @@
       "share": "Condividi su WhatsApp",
       "message": "Prenota il tuo appuntamento qui: {{url}}"
     }
+  },
+  "whatsapp": {
+    "hint": "Collega il numero WhatsApp Business dell'attività: i clienti ricevono conferme e promemoria e possono prenotare in chat. Trovi gli ID nell'app Meta, in WhatsApp → Configurazione dell'API.",
+    "phoneNumberId": "ID del numero di telefono",
+    "wabaId": "ID dell'account WhatsApp Business",
+    "token": "Token di accesso (facoltativo)",
+    "tokenHint": "Lascialo vuoto per usare il token della piattaforma (solo per gli amministratori di PrenotaConMe).",
+    "connect": "Collega numero",
+    "connected": "Il numero è attivo. I clienti lo collegano da \"Le mie prenotazioni\", lo staff dalla dashboard.",
+    "remove": "Scollega numero",
+    "confirmRemove": "Scollegare il numero? Clienti e staff non riceveranno più messaggi su WhatsApp e dovranno collegarsi di nuovo.",
+    "webhook": "URL del webhook da inserire nell'app Meta:",
+    "link": "Collega",
+    "unlink": "Scollega",
+    "linkHint": "Ricevi conferme e promemoria su WhatsApp e prenota scrivendo. Si apre WhatsApp con un codice: invialo.",
+    "linked": "Collegato: ricevi i messaggi su WhatsApp e puoi prenotare in chat."
   }
 }

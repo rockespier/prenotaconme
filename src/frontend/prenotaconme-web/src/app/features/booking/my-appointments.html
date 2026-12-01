@@ -52,6 +52,7 @@
       </div>
     } @else {
       <app-push-toggle audience="client" />
+      <app-whatsapp-link [slug]="slug()" />
       <app-telegram-link [slug]="slug()" />
       <app-reminder-toggle [slug]="slug()" />
       <h2>{{ 'myAppointments.upcoming' | transloco }}</h2>

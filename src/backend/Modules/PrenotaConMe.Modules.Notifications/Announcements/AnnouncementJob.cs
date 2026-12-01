@@ -60,6 +60,8 @@ public sealed partial class AnnouncementJob(
             }
 
             jobs.Enqueue<TelegramJob>(j => j.SendToUserAsync(userId, telegramText, CancellationToken.None));
+            var whatsAppNotice = notification with { Body = announcement.Message };
+            jobs.Enqueue<WhatsApp.WhatsAppJob>(j => j.SendToUserAsync(userId, whatsAppNotice, CancellationToken.None));
         }
 
         LogQueued(logger, announcementId, recipients.Count);

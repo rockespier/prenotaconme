@@ -868,6 +868,186 @@ namespace PrenotaConMe.Infrastructure.Persistence.Migrations
                     b.ToTable("web_push_subscriptions", (string)null);
                 });
 
+            modelBuilder.Entity("PrenotaConMe.Modules.Notifications.Domain.WhatsAppAccount", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("DisplayPhoneNumber")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("display_phone_number");
+
+                    b.Property<string>("PhoneNumberId")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("phone_number_id");
+
+                    b.Property<string>("ProtectedToken")
+                        .HasMaxLength(2048)
+                        .HasColumnType("character varying(2048)")
+                        .HasColumnName("protected_token");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<string>("VerifiedName")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("verified_name");
+
+                    b.Property<string>("WabaId")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("waba_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_whatsapp_accounts");
+
+                    b.HasIndex("PhoneNumberId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_whatsapp_accounts_phone_number_id");
+
+                    b.HasIndex("TenantId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_whatsapp_accounts_tenant_unique");
+
+                    b.ToTable("whatsapp_accounts", (string)null);
+                });
+
+            modelBuilder.Entity("PrenotaConMe.Modules.Notifications.Domain.WhatsAppInboundMessage", b =>
+                {
+                    b.Property<string>("MessageId")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("message_id");
+
+                    b.Property<DateTimeOffset>("ReceivedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("received_at");
+
+                    b.HasKey("MessageId")
+                        .HasName("pk_whatsapp_inbound_messages");
+
+                    b.HasIndex("ReceivedAt")
+                        .HasDatabaseName("ix_whatsapp_inbound_messages_received_at");
+
+                    b.ToTable("whatsapp_inbound_messages", (string)null);
+                });
+
+            modelBuilder.Entity("PrenotaConMe.Modules.Notifications.Domain.WhatsAppLink", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset?>("LastInboundAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_inbound_at");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<string>("WaId")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("wa_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_whatsapp_links");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_whatsapp_links_tenant_id");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_whatsapp_links_user_id");
+
+                    b.HasIndex("TenantId", "UserId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_whatsapp_links_tenant_id_user_id");
+
+                    b.HasIndex("TenantId", "WaId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_whatsapp_links_tenant_id_wa_id");
+
+                    b.ToTable("whatsapp_links", (string)null);
+                });
+
+            modelBuilder.Entity("PrenotaConMe.Modules.Notifications.Domain.WhatsAppLinkToken", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(14)
+                        .HasColumnType("character varying(14)")
+                        .HasColumnName("code");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_whatsapp_link_tokens");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasDatabaseName("ix_whatsapp_link_tokens_code");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_whatsapp_link_tokens_tenant_id");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_whatsapp_link_tokens_user_id");
+
+                    b.ToTable("whatsapp_link_tokens", (string)null);
+                });
+
             modelBuilder.Entity("PrenotaConMe.Modules.Scheduling.Domain.Appointment", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1564,6 +1744,26 @@ namespace PrenotaConMe.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_web_push_subscriptions_users_user_id");
+                });
+
+            modelBuilder.Entity("PrenotaConMe.Modules.Notifications.Domain.WhatsAppLink", b =>
+                {
+                    b.HasOne("PrenotaConMe.Modules.Users.Domain.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_whatsapp_links_users_user_id");
+                });
+
+            modelBuilder.Entity("PrenotaConMe.Modules.Notifications.Domain.WhatsAppLinkToken", b =>
+                {
+                    b.HasOne("PrenotaConMe.Modules.Users.Domain.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_whatsapp_link_tokens_users_user_id");
                 });
 
             modelBuilder.Entity("PrenotaConMe.Modules.Scheduling.Domain.Appointment", b =>
