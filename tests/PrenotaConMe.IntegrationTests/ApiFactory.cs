@@ -8,6 +8,7 @@ using PrenotaConMe.Modules.Chatbot;
 using PrenotaConMe.Modules.Notifications;
 using PrenotaConMe.Modules.Notifications.Push;
 using PrenotaConMe.Modules.Notifications.Telegram;
+using PrenotaConMe.Modules.Notifications.WhatsApp;
 using PrenotaConMe.Shared.Chatbot;
 using Testcontainers.PostgreSql;
 
@@ -37,6 +38,13 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     /// <summary>The Telegram Bot API (replaced).</summary>
     public FakeTelegramApi Telegram { get; } = new();
+
+    public const string WhatsAppAppSecret = "test-app-secret";
+    public const string WhatsAppVerifyToken = "test-verify-token";
+    public const string WhatsAppTemplate = "prenotaconme_notice";
+
+    /// <summary>The WhatsApp Cloud API (replaced).</summary>
+    public FakeWhatsAppApi WhatsApp { get; } = new();
 
     /// <summary>The chatbot's language model (replaced by a script the tests fill).</summary>
     public ScriptedChatModel ChatModel { get; } = new();
@@ -74,6 +82,10 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Push:PublicKey", TestPushPublicKey);
         builder.UseSetting("Push:PrivateKey", "test-private-key");
         builder.UseSetting("Telegram:Mode", "Webhook");
+        builder.UseSetting("WhatsApp:AppSecret", WhatsAppAppSecret);
+        builder.UseSetting("WhatsApp:VerifyToken", WhatsAppVerifyToken);
+        builder.UseSetting("WhatsApp:AccessToken", "valid-platform-token");
+        builder.UseSetting("WhatsApp:NoticeTemplate", WhatsAppTemplate);
         // Every test class runs its own app (and Hangfire server) in parallel: keep each one's DB connections low.
         builder.UseSetting("Jobs:WorkerCount", "2");
         builder.UseSetting("Notifications:PublicUrl", PublicUrl);
@@ -89,6 +101,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             services.AddSingleton<IEmailSender>(Emails);
             services.AddSingleton<IPushSender>(Pushes);
             services.AddSingleton<ITelegramApi>(Telegram);
+            services.AddSingleton<IWhatsAppApi>(WhatsApp);
             services.AddSingleton<IChatModel>(ChatModel);
             services.AddSingleton<PrenotaConMe.Modules.Calendar.IGoogleCalendarApi>(Google);
             services.AddSingleton<ISpeechToText, FakeSpeechToText>();

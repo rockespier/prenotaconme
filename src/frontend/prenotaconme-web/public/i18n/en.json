@@ -275,6 +275,21 @@
       "percent": "The percentage must be between 1 and 100.",
       "amount": "Enter an amount greater than zero.",
       "bonus": "Check the bonus (percent up to 100)."
+    },
+    "whatsapp": {
+      "phoneNumberId": {
+        "invalid": "The number ID has digits only."
+      },
+      "wabaId": {
+        "invalid": "The account ID has digits only."
+      },
+      "token": {
+        "invalid": "Meta does not recognise this number with this token. Check the ids and the token.",
+        "required": "Enter the access token of your WhatsApp account."
+      },
+      "phoneInUse": "This number is already connected to another business.",
+      "notAvailable": "WhatsApp is not set up on the platform yet.",
+      "notConfigured": "This business has no WhatsApp number."
     }
   },
   "backoffice": {
@@ -679,5 +694,21 @@
       "share": "Share on WhatsApp",
       "message": "Book your appointment here: {{url}}"
     }
+  },
+  "whatsapp": {
+    "hint": "Connect the business's WhatsApp Business number: clients get confirmations and reminders and can book in the chat. The ids are in the Meta app, under WhatsApp → API setup.",
+    "phoneNumberId": "Phone number ID",
+    "wabaId": "WhatsApp Business account ID",
+    "token": "Access token (optional)",
+    "tokenHint": "Leave it empty to use the platform token (PrenotaConMe administrators only).",
+    "connect": "Connect number",
+    "connected": "The number is active. Clients link it from \"My bookings\", staff from the dashboard.",
+    "remove": "Disconnect number",
+    "confirmRemove": "Disconnect the number? Clients and staff will stop getting WhatsApp messages and will have to link again.",
+    "webhook": "Webhook URL for the Meta app:",
+    "link": "Link",
+    "unlink": "Unlink",
+    "linkHint": "Get confirmations and reminders on WhatsApp and book by writing. WhatsApp opens with a code: send it.",
+    "linked": "Linked: you get messages on WhatsApp and can book in the chat."
   }
 }

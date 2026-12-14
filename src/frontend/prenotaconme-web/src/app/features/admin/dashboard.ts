@@ -16,6 +16,8 @@ import { TelegramLink } from '../../shared/telegram-link/telegram-link';
 import { GoogleCalendar } from './google-calendar';
 import { BusinessImages } from '../../shared/business-images/business-images';
 import { TelegramSettings } from './telegram-settings';
+import { WhatsAppSettings } from './whatsapp-settings';
+import { WhatsAppLink } from '../../shared/whatsapp-link/whatsapp-link';
 
 type ReminderField = 'firstReminderHours' | 'secondReminderHours';
 
@@ -33,7 +35,7 @@ interface SetupStep {
   selector: 'app-dashboard',
   imports: [
     RouterLink, MatButtonModule, MatFormFieldModule, MatIconModule, MatSelectModule, MatSlideToggleModule, GoogleCalendar, PushToggle,
-    TelegramLink, TelegramSettings, BusinessImages, TranslocoPipe,
+    TelegramLink, TelegramSettings, WhatsAppLink, WhatsAppSettings, BusinessImages, TranslocoPipe,
   ],
   template: `
     <header class="page-header">
@@ -56,6 +58,7 @@ interface SetupStep {
       </section>
 
       <app-push-toggle audience="staff" />
+      <app-whatsapp-link />
       <app-telegram-link />
       <app-google-calendar [businessSync]="googleSync()" />
 
@@ -133,6 +136,7 @@ interface SetupStep {
         }
 
         <app-business-images />
+        <app-whatsapp-settings />
         <app-telegram-settings />
       }
     }
@@ -179,7 +183,7 @@ interface SetupStep {
       strong { color: var(--mat-sys-on-surface); }
     }
     .guided { margin-bottom: var(--space-4); }
-    app-business-images, app-telegram-settings { display: block; margin-top: var(--space-6); }
+    app-business-images, app-whatsapp-settings, app-telegram-settings { display: block; margin-top: var(--space-6); }
     .rules mat-form-field { width: min(100%, 320px); margin-top: var(--space-3); }
     .rules h3 { margin: var(--space-6) 0 var(--space-1); font: var(--mat-sys-title-medium); font-weight: 600; }
     .reminder-fields { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); }

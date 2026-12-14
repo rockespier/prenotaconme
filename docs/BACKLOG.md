@@ -50,8 +50,8 @@ Roles: **A** = Admin del negocio · **S** = Staff · **C** = Cliente · **P** = 
 | F2-01 | Infraestructura de jobs | Hangfire con storage Postgres, dashboard protegido para P/A |
 | F2-02 | Web Push (C/S) | Suscripción VAPID desde la PWA; push en confirmación, cambio y cancelación |
 | F2-03 | Anuncios del Admin (A→C) | Mensaje a todos los usuarios activos del negocio (push + email; WhatsApp opcional) con vigencia; banner en la página pública. Recargos (p.ej. festivos) solo informativos en el MVP |
-| F2-04 | Cuenta WhatsApp por negocio (A) | Tabla `WhatsAppAccount` (WabaId, PhoneNumberId, token cifrado); configuración manual con **el número del dev** para pruebas |
-| F2-05 | Plantillas WhatsApp | Plantillas utility (confirmación, recordatorio, cancelación) en IT/ES/EN, enviadas a aprobación de Meta |
+| F2-04 ✅ | Cuenta WhatsApp por negocio (A) | Tabla `WhatsAppAccount` (WabaId, PhoneNumberId, token cifrado); configuración manual con **el número del dev** para pruebas. Hecho: el Admin pega los ID desde el dashboard; se comprueban con Meta. Sin token propio se usa el de la plataforma (`WhatsApp:AccessToken`), y eso solo lo puede hacer un superadmin. Citas, avisos, recordatorios y derivaciones salen también por WhatsApp: texto libre dentro de las 24 h desde el último mensaje del cliente; fuera de esa ventana, la plantilla `WhatsApp:NoticeTemplate` (F2-05) o nada |
+| F2-05 | Plantillas WhatsApp | Plantillas utility (confirmación, recordatorio, cancelación) en IT/ES/EN, enviadas a aprobación de Meta. El código ya envía una plantilla genérica de 2 parámetros (título; texto + enlace) cuando se configura su nombre; falta crearla y aprobarla en Meta |
 | F2-06 ✅ | Recordatorios | Jobs programados 24 h y 2 h antes (configurable); se reprograman/cancelan con la cita; opt-in del cliente registrado |
 | F2-07 ✅ | Conexión GCal del staff (S) | OAuth Google por staff; tokens cifrados; desconectar |
 | F2-08 ✅ | Exportar citas a GCal | Crear/actualizar/borrar evento en GCal al cambiar la cita |
@@ -65,8 +65,8 @@ Roles: **A** = Admin del negocio · **S** = Staff · **C** = Cliente · **P** = 
 | F3-T1 ✅ | Bot Telegram | Bot de BotFather, token cifrado por tenant; long polling en dev, webhook con `secret_token` en prod |
 | F3-T2 ✅ | Vinculación Telegram | Deep link `t.me/<bot>?start=<token>` desde "Mi cuenta" en la web (o botón Compartir contacto) vincula `chat_id` al cliente |
 | F3-T3 ✅ | Recordatorios por Telegram | Los jobs de F2-06 envían también por Telegram si el cliente está vinculado |
-| F3-01 | Webhook Meta (WhatsApp) | Verificación del challenge y firma `X-Hub-Signature-256`; tenant resuelto por `phone_number_id`; idempotencia por message id |
-| F3-02 | Identificación del cliente | Por número de teléfono vinculado a su cuenta (F1-10 pide el teléfono). Si no existe cuenta: el bot envía un enlace a la página pública para registrarse con Google y vincular el número |
+| F3-01 ✅ | Webhook Meta (WhatsApp) | Verificación del challenge y firma `X-Hub-Signature-256`; tenant resuelto por `phone_number_id`; idempotencia por message id |
+| F3-02 ✅ | Identificación del cliente | Por número de teléfono vinculado a su cuenta (F1-10 pide el teléfono). Si no existe cuenta: el bot envía un enlace a la página pública para registrarse con Google y vincular el número. Hecho con un código de un solo uso en lugar del teléfono del perfil (que nadie verifica): «Collega» en Mis citas abre `wa.me/<número>` con el código escrito; al enviarlo queda vinculado. STOP desvincula |
 | F3-03 ✅ | Mensajes de texto | GPT con tools: `list_services`, `get_availability`, `create_booking`, `reschedule`, `cancel`, `my_appointments`; confirmación explícita antes de reservar |
 | F3-04 ✅ | Mensajes de voz | Descarga del audio (Graph API o Telegram `getFile`) → transcripción → mismo flujo que texto |
 | F3-05 | Estado de conversación | Historial por conversación en Postgres, expira a las 24 h (ventana de servicio de WhatsApp) |

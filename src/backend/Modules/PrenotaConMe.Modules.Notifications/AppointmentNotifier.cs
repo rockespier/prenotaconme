@@ -5,6 +5,7 @@ using PrenotaConMe.Infrastructure.Persistence;
 using PrenotaConMe.Modules.Notifications.Push;
 using PrenotaConMe.Modules.Notifications.Reminders;
 using PrenotaConMe.Modules.Notifications.Telegram;
+using PrenotaConMe.Modules.Notifications.WhatsApp;
 using PrenotaConMe.Shared.Notifications;
 
 namespace PrenotaConMe.Modules.Notifications;
@@ -56,7 +57,7 @@ internal sealed partial class AppointmentNotifier(
         Message(clientId, PushMessages.BuildReminder(notice));
     }
 
-    /// <summary>Push (when configured) and Telegram (the job does nothing when the user has not linked a chat).</summary>
+    /// <summary>Push (when configured), Telegram and WhatsApp (those jobs do nothing when the user has not linked a chat).</summary>
     private void Message(Guid userId, PushNotification message)
     {
         if (push.Value.Enabled)
@@ -66,6 +67,7 @@ internal sealed partial class AppointmentNotifier(
 
         var text = TelegramJob.TextOf(message, options.Value.PublicUrl);
         jobs.Enqueue<TelegramJob>(j => j.SendToUserAsync(userId, text, CancellationToken.None));
+        jobs.Enqueue<WhatsAppJob>(j => j.SendToUserAsync(userId, message, CancellationToken.None));
     }
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Could not queue the {Change} messages for appointment {AppointmentId}")]

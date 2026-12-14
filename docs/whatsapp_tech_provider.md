@@ -4,6 +4,29 @@ Objetivo: que cada negocio conecte **su propio número de WhatsApp Business** de
 
 > Meta cambia pantallas y plazos a menudo. Comprueba cada paso en la [guía oficial para Tech Providers](https://developers.facebook.com/documentation/business-messaging/whatsapp/solution-providers/get-started-for-tech-providers). Las cifras de plazos y límites de este documento vienen en parte de guías de terceros.
 
+## Estado actual (diciembre 2026)
+
+- Business portfolio creado y **empresa verificada** por Meta.
+- App PrenotaConMe con el caso de uso WhatsApp; número de prueba de Meta funcionando (`hello_world` recibido).
+- **Pendiente:** el token permanente (usuario del sistema) necesita recuperar el acceso de seguridad de la cuenta de Facebook del administrador. Mientras tanto se desarrolla con el **token temporal de 24 h**.
+- Alternativa si no se recupera: un BSP como **360dialog** (misma API de Meta, cuota mensual por número, sin plan gratuito para números reales). El alta en modo coexistence funcionó sin pedir el SMS; se dejó sin contratar hasta la demo.
+- Código hecho: F2-04, F3-01, F3-02 y mensajes por WhatsApp (ver CLAUDE.md, sección WhatsApp).
+
+### Probar en local con el número de prueba
+
+```powershell
+dotnet user-secrets set WhatsApp:AppSecret "<APP_SECRET>" --project src/backend/PrenotaConMe.Api
+dotnet user-secrets set WhatsApp:VerifyToken "<CADENA_ALEATORIA>" --project src/backend/PrenotaConMe.Api
+# Cada día: token temporal de WhatsApp → Configuración de la API
+dotnet user-secrets set WhatsApp:AccessToken "<TOKEN_TEMPORAL>" --project src/backend/PrenotaConMe.Api
+```
+
+1. En el dashboard del negocio (como superadmin, `Platform:AdminEmails`), sección WhatsApp: Phone number ID y WABA ID del número de prueba, sin token.
+2. Webhook: Meta solo llama a URLs públicas https. En local, `cloudflared tunnel --url http://localhost:5080` y en la app de Meta → WhatsApp → Configuración → Webhook: `https://<túnel>/api/notifications/whatsapp/webhook`, el mismo token de verificación, y suscripción al campo **messages**.
+3. En Mis citas, «Collega» en la sección WhatsApp abre WhatsApp con el código; envíalo desde un móvil que esté en la lista de destinatarios de prueba.
+
+Fuera de las 24 h desde el último mensaje del cliente, Meta solo acepta plantillas aprobadas: crea una plantilla utility con dos variables (título; texto con enlace) y pon su nombre en `WhatsApp:NoticeTemplate` (F2-05).
+
 ## Nuestro caso: empresa en Perú, primeros clientes en Italia
 
 | Tema | Qué implica |

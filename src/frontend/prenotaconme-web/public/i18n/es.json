@@ -275,6 +275,21 @@
       "percent": "El porcentaje debe estar entre 1 y 100.",
       "amount": "Introduce un importe mayor que cero.",
       "bonus": "Revisa el bono (porcentaje hasta 100)."
+    },
+    "whatsapp": {
+      "phoneNumberId": {
+        "invalid": "El ID del número solo tiene cifras."
+      },
+      "wabaId": {
+        "invalid": "El ID de la cuenta solo tiene cifras."
+      },
+      "token": {
+        "invalid": "Meta no reconoce este número con este token. Revisa los ID y el token.",
+        "required": "Introduce el token de acceso de tu cuenta de WhatsApp."
+      },
+      "phoneInUse": "Este número ya está conectado a otro negocio.",
+      "notAvailable": "WhatsApp aún no está configurado en la plataforma.",
+      "notConfigured": "Este negocio no tiene número de WhatsApp."
     }
   },
   "backoffice": {
@@ -679,5 +694,21 @@
       "share": "Compartir por WhatsApp",
       "message": "Reserva tu cita aquí: {{url}}"
     }
+  },
+  "whatsapp": {
+    "hint": "Conecta el número de WhatsApp Business del negocio: los clientes reciben confirmaciones y recordatorios y pueden reservar por chat. Encuentras los ID en la app de Meta, en WhatsApp → Configuración de la API.",
+    "phoneNumberId": "ID del número de teléfono",
+    "wabaId": "ID de la cuenta de WhatsApp Business",
+    "token": "Token de acceso (opcional)",
+    "tokenHint": "Déjalo vacío para usar el token de la plataforma (solo para administradores de PrenotaConMe).",
+    "connect": "Conectar número",
+    "connected": "El número está activo. Los clientes lo vinculan desde \"Mis citas\" y el staff desde el panel.",
+    "remove": "Desconectar número",
+    "confirmRemove": "¿Desconectar el número? Clientes y staff dejarán de recibir mensajes por WhatsApp y tendrán que vincularse de nuevo.",
+    "webhook": "URL del webhook para la app de Meta:",
+    "link": "Vincular",
+    "unlink": "Desvincular",
+    "linkHint": "Recibe confirmaciones y recordatorios por WhatsApp y reserva escribiendo. Se abre WhatsApp con un código: envíalo.",
+    "linked": "Vinculado: recibes los mensajes por WhatsApp y puedes reservar por chat."
   }
 }

@@ -2121,6 +2121,124 @@
         }
       }
     },
+    "/api/notifications/whatsapp/account": {
+      "get": {
+        "tags": [
+          "notifications"
+        ],
+        "operationId": "GetWhatsAppAccount",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhatsAppAccountDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "notifications"
+        ],
+        "operationId": "SaveWhatsAppAccount",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveWhatsAppAccountRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhatsAppAccountDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "notifications"
+        ],
+        "operationId": "DeleteWhatsAppAccount",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/notifications/whatsapp/link": {
+      "get": {
+        "tags": [
+          "notifications"
+        ],
+        "operationId": "GetWhatsAppLink",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhatsAppLinkDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "notifications"
+        ],
+        "operationId": "CreateWhatsAppLink",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhatsAppLinkUrlDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "notifications"
+        ],
+        "operationId": "DeleteWhatsAppLink",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
     "/api/notifications/reminders/preference": {
       "get": {
         "tags": [
@@ -4538,6 +4656,28 @@
           }
         }
       },
+      "SaveWhatsAppAccountRequest": {
+        "required": [
+          "phoneNumberId",
+          "wabaId",
+          "accessToken"
+        ],
+        "type": "object",
+        "properties": {
+          "phoneNumberId": {
+            "type": "string"
+          },
+          "wabaId": {
+            "type": "string"
+          },
+          "accessToken": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "ServiceDto": {
         "required": [
           "id",
@@ -4909,6 +5049,85 @@
               "null",
               "boolean"
             ]
+          }
+        }
+      },
+      "WhatsAppAccountDto": {
+        "required": [
+          "phoneNumberId",
+          "wabaId",
+          "displayPhoneNumber",
+          "verifiedName",
+          "ownToken",
+          "available",
+          "webhookUrl"
+        ],
+        "type": "object",
+        "properties": {
+          "phoneNumberId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "wabaId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "displayPhoneNumber": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "verifiedName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "ownToken": {
+            "type": "boolean"
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "webhookUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "WhatsAppLinkDto": {
+        "required": [
+          "phoneNumber",
+          "linked"
+        ],
+        "type": "object",
+        "properties": {
+          "phoneNumber": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "linked": {
+            "type": "boolean"
+          }
+        }
+      },
+      "WhatsAppLinkUrlDto": {
+        "required": [
+          "url"
+        ],
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
           }
         }
       },
