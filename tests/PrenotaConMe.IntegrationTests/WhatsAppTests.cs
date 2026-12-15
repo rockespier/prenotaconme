@@ -217,10 +217,10 @@ public sealed class WhatsAppTests(ApiFactory factory) : IClassFixture<ApiFactory
             .EnsureSuccessStatusCode();
         var messages = await factory.WhatsApp.WaitForAsync(number, 2);
 
-        Assert.Equal($"{ApiFactory.WhatsAppTemplate}/it", messages[1].Template);
-        Assert.Equal("Appuntamento annullato", messages[1].Parameters[0]);
-        Assert.DoesNotContain('\n', messages[1].Parameters[1]);
-        Assert.EndsWith($"{ApiFactory.PublicUrl}/{s.Business.Slug}/prenotazioni", messages[1].Parameters[1], StringComparison.Ordinal);
+        Assert.Equal($"{WhatsAppTemplates.Cancelled}/it", messages[1].Template);
+        Assert.Equal(5, messages[1].Parameters.Count);
+        Assert.All(messages[1].Parameters, p => Assert.False(string.IsNullOrWhiteSpace(p)));
+        Assert.Equal($"{ApiFactory.PublicUrl}/{s.Business.Slug}/prenotazioni", messages[1].Parameters[4]);
     }
 
     [Fact]

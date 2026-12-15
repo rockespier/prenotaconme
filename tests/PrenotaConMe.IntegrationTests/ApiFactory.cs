@@ -41,7 +41,6 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     public const string WhatsAppAppSecret = "test-app-secret";
     public const string WhatsAppVerifyToken = "test-verify-token";
-    public const string WhatsAppTemplate = "prenotaconme_notice";
 
     /// <summary>The WhatsApp Cloud API (replaced).</summary>
     public FakeWhatsAppApi WhatsApp { get; } = new();
@@ -85,7 +84,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("WhatsApp:AppSecret", WhatsAppAppSecret);
         builder.UseSetting("WhatsApp:VerifyToken", WhatsAppVerifyToken);
         builder.UseSetting("WhatsApp:AccessToken", "valid-platform-token");
-        builder.UseSetting("WhatsApp:NoticeTemplate", WhatsAppTemplate);
+        builder.UseSetting("WhatsApp:Templates", "true");
         // Every test class runs its own app (and Hangfire server) in parallel: keep each one's DB connections low.
         builder.UseSetting("Jobs:WorkerCount", "2");
         builder.UseSetting("Notifications:PublicUrl", PublicUrl);

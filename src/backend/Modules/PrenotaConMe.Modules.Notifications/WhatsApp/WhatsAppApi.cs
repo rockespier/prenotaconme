@@ -21,10 +21,11 @@ public sealed class WhatsAppOptions
     public string GraphVersion { get; set; } = "v23.0";
 
     /// <summary>
-    /// F2-05: approved utility template sent when the client has not written in the last 24 h (two body parameters:
-    /// title, then text with the link). Null: such notifications are skipped and only push / e-mail / Telegram go out.
+    /// F2-05: the appointment templates (<see cref="WhatsAppTemplates"/>) are approved on Meta, so appointment
+    /// messages to clients who have not written in the last 24 h go out as templates. False: they are skipped
+    /// and only push / e-mail / Telegram go out.
     /// </summary>
-    public string? NoticeTemplate { get; set; }
+    public bool Templates { get; set; }
 }
 
 public sealed record WhatsAppPhoneNumber(string DisplayPhoneNumber, string? VerifiedName);

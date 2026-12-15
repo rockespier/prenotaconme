@@ -89,7 +89,7 @@ public sealed class HandoffJob(
             }
 
             jobs.Enqueue<TelegramJob>(j => j.SendToUserAsync(userId, telegramText, CancellationToken.None));
-            jobs.Enqueue<WhatsApp.WhatsAppJob>(j => j.SendToUserAsync(userId, notification, CancellationToken.None));
+            jobs.Enqueue<WhatsApp.WhatsAppJob>(j => j.SendToUserAsync(userId, notification, null, CancellationToken.None));
             if (!string.IsNullOrWhiteSpace(admin.Email))
             {
                 var (to, name) = (admin.Email, admin.DisplayName);
