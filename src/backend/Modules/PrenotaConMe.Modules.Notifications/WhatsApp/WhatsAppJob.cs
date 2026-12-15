@@ -24,10 +24,11 @@ public sealed partial class WhatsAppJob(
 
     /// <summary>
     /// Same content as the push notification. Within 24 h of the client's last message it goes as free text;
-    /// otherwise only as the approved template (WhatsApp:NoticeTemplate), when there is one.
+    /// otherwise only as the given approved template (when WhatsApp:Templates is on), or not at all.
     /// </summary>
     [AutomaticRetry(Attempts = 3)]
-    public async Task SendToUserAsync(Guid userId, PushNotification notification, CancellationToken cancellationToken)
+    public async Task SendToUserAsync(
+        Guid userId, PushNotification notification, WhatsAppTemplateMessage? template, CancellationToken cancellationToken)
     {
         var link = await db.Set<WhatsAppLink>().AsNoTracking().SingleOrDefaultAsync(l => l.UserId == userId, cancellationToken);
         if (link is null || await AccountAsync(cancellationToken) is not { } found)
@@ -44,14 +45,10 @@ public sealed partial class WhatsAppJob(
                 TelegramJob.TextOf(notification, notifications.Value.PublicUrl), cancellationToken);
         }
 
-        if (result == WhatsAppSendResult.OutsideWindow && !string.IsNullOrWhiteSpace(options.Value.NoticeTemplate))
+        if (result == WhatsAppSendResult.OutsideWindow && template is not null && options.Value.Templates)
         {
-            var business = await whatsApp.BusinessAsync(cancellationToken);
-            var url = whatsApp.PublicUrl(notification.Url);
-            result = await api.SendTemplateAsync(token, account.PhoneNumberId, link.WaId, options.Value.NoticeTemplate,
-                WhatsAppService.TemplateLanguage(business.DefaultLanguage),
-                [Parameter(notification.Title), Parameter(url is null ? notification.Body : $"{notification.Body} {url}")],
-                cancellationToken);
+            result = await api.SendTemplateAsync(token, account.PhoneNumberId, link.WaId, template.Name, template.Language,
+                [.. template.Parameters.Select(Parameter)], cancellationToken);
         }
 
         if (result != WhatsAppSendResult.Sent)

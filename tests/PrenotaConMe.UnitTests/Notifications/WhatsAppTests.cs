@@ -2,11 +2,34 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using PrenotaConMe.Modules.Notifications.WhatsApp;
+using PrenotaConMe.Shared.Notifications;
 
 namespace PrenotaConMe.UnitTests.Notifications;
 
 public sealed class WhatsAppTests
 {
+    [Theory]
+    [InlineData(AppointmentChange.Booked, "it", WhatsAppTemplates.Booked, "it", "mercoledì 16 dicembre, 10:00")]
+    [InlineData(AppointmentChange.Rescheduled, "es", WhatsAppTemplates.Rescheduled, "es", "miércoles 16 diciembre, 10:00")]
+    [InlineData(AppointmentChange.Cancelled, "de", WhatsAppTemplates.Cancelled, "it", "mercoledì 16 dicembre, 10:00")]
+    public void Each_appointment_change_has_its_template_with_five_parameters(
+        AppointmentChange change, string businessLanguage, string name, string language, string when)
+    {
+        var notice = new AppointmentNotice(Guid.NewGuid(), "Barber Milano", "barber-milano", businessLanguage, "Taglio uomo", 20m,
+            new DateTimeOffset(2026, 12, 16, 9, 0, 0, TimeSpan.Zero), new DateTimeOffset(2026, 12, 16, 9, 30, 0, TimeSpan.Zero),
+            "Europe/Rome", "Centro", null, null, null, "Marco", null, null, "Anna", null, Guid.NewGuid());
+
+        var template = WhatsAppTemplates.For(change, notice, "https://prenotaconme.rtres.net/");
+        var reminder = WhatsAppTemplates.ForReminder(notice, null);
+
+        Assert.Equal(name, template.Name);
+        Assert.Equal(language, template.Language);
+        Assert.Equal(["Barber Milano", "Taglio uomo", when, "Marco", "https://prenotaconme.rtres.net/barber-milano/prenotazioni"],
+            template.Parameters);
+        Assert.Equal(WhatsAppTemplates.Reminder, reminder.Name);
+        Assert.Equal("/barber-milano/prenotazioni", reminder.Parameters[4]);
+    }
+
     [Fact]
     public void Only_bodies_signed_with_the_app_secret_pass()
     {

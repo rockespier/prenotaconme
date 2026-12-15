@@ -25,7 +25,38 @@ dotnet user-secrets set WhatsApp:AccessToken "<TOKEN_TEMPORAL>" --project src/ba
 2. Webhook: Meta solo llama a URLs públicas https. En local, `cloudflared tunnel --url http://localhost:5080` y en la app de Meta → WhatsApp → Configuración → Webhook: `https://<túnel>/api/notifications/whatsapp/webhook`, el mismo token de verificación, y suscripción al campo **messages**.
 3. En Mis citas, «Collega» en la sección WhatsApp abre WhatsApp con el código; envíalo desde un móvil que esté en la lista de destinatarios de prueba.
 
-Fuera de las 24 h desde el último mensaje del cliente, Meta solo acepta plantillas aprobadas: crea una plantilla utility con dos variables (título; texto con enlace) y pon su nombre en `WhatsApp:NoticeTemplate` (F2-05).
+Fuera de las 24 h desde el último mensaje del cliente, Meta solo acepta plantillas aprobadas (F2-05): crea las cuatro de abajo y pon `WhatsApp:Templates` a `true`.
+
+### Plantillas de citas (F2-05)
+
+Una plantilla por evento, categoría **Utilidad**, tipo de variable **Número**, sin encabezado ni botones, en **Italiano, Español e Inglés con el mismo nombre**. Se crean en cada cuenta de WhatsApp (la de prueba y la de producción). Una plantilla genérica (título + texto libre) la reclasifica Meta como Marketing: por eso son cuatro y con texto fijo.
+
+Las cuatro reciben las mismas variables, en este orden: `{{1}}` negocio, `{{2}}` servicio, `{{3}}` fecha y hora, `{{4}}` colaborador, `{{5}}` enlace a Mis citas. Ejemplos para la revisión: `Barber Milano`, `Taglio uomo`, `mercoledì 16 dicembre, 10:00`, `Marco`, `https://prenotaconme.rtres.net/barber-milano/prenotazioni`.
+
+Los avisos del Admin y las derivaciones no tienen plantilla: fuera de la ventana solo salen por push, email y Telegram. El staff tampoco recibe plantillas.
+
+| Nombre | Primera línea (it / es / en) | Línea del enlace (it / es / en) |
+|---|---|---|
+| `appuntamento_confermato` | Ciao, il tuo appuntamento presso {{1}} è confermato. / Hola, tu cita en {{1}} está confirmada. / Hi, your appointment at {{1}} is confirmed. | Puoi vedere, spostare o annullare l'appuntamento qui: {{5}} / Puedes ver, cambiar o cancelar la cita aquí: {{5}} / You can view, move or cancel it here: {{5}} |
+| `appuntamento_spostato` | Ciao, il tuo appuntamento presso {{1}} è stato spostato. / Hola, tu cita en {{1}} ha cambiado. / Hi, your appointment at {{1}} has been moved. | Puoi vedere o modificare l'appuntamento qui: {{5}} / Puedes ver o cambiar la cita aquí: {{5}} / You can view or change it here: {{5}} |
+| `appuntamento_annullato` | Ciao, il tuo appuntamento presso {{1}} è stato annullato. / Hola, tu cita en {{1}} ha sido cancelada. / Hi, your appointment at {{1}} has been cancelled. | Puoi prenotare un nuovo appuntamento qui: {{5}} / Puedes reservar una nueva cita aquí: {{5}} / You can book a new appointment here: {{5}} |
+| `promemoria_appuntamento` | Ciao, ti ricordiamo il tuo appuntamento presso {{1}}. / Hola, te recordamos tu cita en {{1}}. / Hi, this is a reminder of your appointment at {{1}}. | Puoi vedere, spostare o annullare l'appuntamento qui: {{5}} / Puedes ver, cambiar o cancelar la cita aquí: {{5}} / You can view, move or cancel it here: {{5}} |
+
+Cuerpo completo (ejemplo `appuntamento_confermato` en italiano; los demás cambian la primera línea y la del enlace):
+
+```
+Ciao, il tuo appuntamento presso {{1}} è confermato.
+
+Servizio: {{2}}
+Data e ora: {{3}}
+Con: {{4}}
+
+Puoi vedere, spostare o annullare l'appuntamento qui: {{5}}
+
+A presto!
+```
+
+Etiquetas en español: `Servicio:`, `Fecha y hora:`, `Con:`, cierre `¡Hasta pronto!`. En inglés: `Service:`, `Date and time:`, `With:`, cierre `See you soon!`.
 
 ## Nuestro caso: empresa en Perú, primeros clientes en Italia
 

@@ -32,12 +32,13 @@ internal sealed partial class AppointmentNotifier(
 
             if (notice.ClientUserId is { } clientId && clientId != actorUserId)
             {
-                Message(clientId, PushMessages.Build(change, notice, PushAudience.Client));
+                Message(clientId, PushMessages.Build(change, notice, PushAudience.Client),
+                    WhatsAppTemplates.For(change, notice, options.Value.PublicUrl));
             }
 
             if (notice.StaffUserId is { } staffId && staffId != actorUserId)
             {
-                Message(staffId, PushMessages.Build(change, notice, PushAudience.Staff));
+                Message(staffId, PushMessages.Build(change, notice, PushAudience.Staff), null);
             }
         }
         catch (Exception ex)
@@ -54,11 +55,14 @@ internal sealed partial class AppointmentNotifier(
         }
 
         jobs.Enqueue<AppointmentEmailJob>(j => j.SendAsync(notice, EmailRecipient.ClientReminder, CancellationToken.None));
-        Message(clientId, PushMessages.BuildReminder(notice));
+        Message(clientId, PushMessages.BuildReminder(notice), WhatsAppTemplates.ForReminder(notice, options.Value.PublicUrl));
     }
 
-    /// <summary>Push (when configured), Telegram and WhatsApp (those jobs do nothing when the user has not linked a chat).</summary>
-    private void Message(Guid userId, PushNotification message)
+    /// <summary>
+    /// Push (when configured), Telegram and WhatsApp (those jobs do nothing when the user has not linked a chat).
+    /// Staff get no WhatsApp template: outside the 24 h window they rely on push and Telegram.
+    /// </summary>
+    private void Message(Guid userId, PushNotification message, WhatsAppTemplateMessage? template)
     {
         if (push.Value.Enabled)
         {
@@ -67,7 +71,7 @@ internal sealed partial class AppointmentNotifier(
 
         var text = TelegramJob.TextOf(message, options.Value.PublicUrl);
         jobs.Enqueue<TelegramJob>(j => j.SendToUserAsync(userId, text, CancellationToken.None));
-        jobs.Enqueue<WhatsAppJob>(j => j.SendToUserAsync(userId, message, CancellationToken.None));
+        jobs.Enqueue<WhatsAppJob>(j => j.SendToUserAsync(userId, message, template, CancellationToken.None));
     }
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Could not queue the {Change} messages for appointment {AppointmentId}")]
