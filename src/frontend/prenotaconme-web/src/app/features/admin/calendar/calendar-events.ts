@@ -28,6 +28,23 @@ export function toEvents(appointments: readonly Appointment[], staff: readonly S
   });
 }
 
+/** What an appointment block shows: time range, client, and "service · staff member" (also the hover tooltip). */
+export interface EventDetails {
+  time: string;
+  client: string;
+  service: string;
+}
+
+export function eventDetails(a: Appointment, staff: readonly Staff[], locale: string): EventDetails {
+  const time = (iso: string) => new Date(iso).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', hour12: false });
+  const staffName = staff.find((s) => s.id === a.staffMemberId)?.displayName;
+  return {
+    time: `${time(a.startsAt)}–${time(a.endsAt)}`,
+    client: a.clientName ?? '',
+    service: [a.serviceName, staffName].filter(Boolean).join(' · '),
+  };
+}
+
 /** "2026-12-02" + "09:30" in the browser's time zone → ISO instant. */
 export function localToIso(date: string, time: string): string {
   return new Date(`${date}T${time}`).toISOString();

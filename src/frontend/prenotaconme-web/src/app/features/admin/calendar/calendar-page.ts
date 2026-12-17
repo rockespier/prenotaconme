@@ -20,7 +20,7 @@ import { SessionService } from '../../../core/session/session.service';
 import { TenantSelection } from '../../../core/session/tenant-selection';
 import { Notifier } from '../../../shared/api-errors';
 import { AppointmentDialog, AppointmentDialogData } from './appointment-dialog';
-import { staffColor, toEvents } from './calendar-events';
+import { eventDetails, staffColor, toEvents } from './calendar-events';
 import { connectCalendarLive } from './calendar-live';
 import { NewAppointmentDialog, NewAppointmentDialogData } from './new-appointment-dialog';
 
@@ -108,7 +108,11 @@ const LOCALES: Record<string, string> = { it: 'it', es: 'es', en: 'en-gb' };
     :host ::ng-deep .fc .fc-toolbar-title { font: var(--mat-sys-title-large); text-transform: capitalize; }
     :host ::ng-deep .fc .fc-button { text-transform: capitalize; box-shadow: none; }
     :host ::ng-deep .fc .fc-event { cursor: pointer; }
-    :host ::ng-deep .fc .fc-timegrid-slot { height: 2.25em; }
+    /* A 30-minute slot fits the three lines of an appointment block (time, client, service · staff). */
+    :host ::ng-deep .fc .fc-timegrid-slot { height: 3.5em; }
+    :host ::ng-deep .fc .appt { padding: 1px 3px; overflow: hidden; font-size: 0.75rem; line-height: 1.25; }
+    :host ::ng-deep .fc .appt div { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    :host ::ng-deep .fc .appt .client { font-weight: 600; }
     @media (max-width: 599px) {
       :host ::ng-deep .fc .fc-toolbar { flex-wrap: wrap; gap: var(--space-2); }
       :host ::ng-deep .fc .fc-toolbar-title { font: var(--mat-sys-title-medium); }
@@ -197,8 +201,8 @@ export class CalendarPage {
       snapDuration: '00:15:00',
       height: 'auto',
       expandRows: true,
-      // A 30-minute appointment is ~32 px tall: render time and client on one line so the name is never cut off.
-      eventShortHeight: 44,
+      // Blocks render their own three-line content (eventContent), so FullCalendar's short layout is never needed.
+      eventShortHeight: 0,
       editable: isAdmin,
       eventDurationEditable: false,
       selectable: isAdmin,
@@ -210,6 +214,11 @@ export class CalendarPage {
       },
       eventDrop: (info) => void this.move(info),
       eventClick: (info) => void this.open(info),
+      eventContent: (arg) => ({ domNodes: [this.eventBlock(arg.event.extendedProps['appointment'] as Appointment)] }),
+      eventDidMount: (info) => {
+        const d = eventDetails(info.event.extendedProps['appointment'] as Appointment, this.staff(), this.lang());
+        info.el.title = [d.time, d.client, d.service].filter(Boolean).join('\n');
+      },
       select: (info: DateSelectArg) => {
         this.calendar?.unselect();
         void this.create(info.start);
@@ -218,6 +227,21 @@ export class CalendarPage {
     this.calendar.render();
 
     if (isAdmin) void this.loadCatalog();
+  }
+
+  /** Time, client and "service · staff member", one per line; long text is cut with an ellipsis (full text on hover). */
+  private eventBlock(a: Appointment): HTMLElement {
+    const d = eventDetails(a, this.staff(), this.lang());
+    const block = document.createElement('div');
+    block.className = 'appt';
+    for (const [cls, text] of [['time', d.time], ['client', d.client], ['service', d.service]]) {
+      if (!text) continue;
+      const line = document.createElement('div');
+      line.className = cls;
+      line.textContent = text;
+      block.append(line);
+    }
+    return block;
   }
 
   private async loadCatalog(): Promise<void> {
